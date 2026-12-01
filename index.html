@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>FloraDesk — Gestion de Pépinière</title>
+</head>
+<body class="bg-[#eaf2ea] bg-[url('./images/background.jpg')] bg-cover bg-bottom bg-fixed text-slate-800 min-h-screen flex flex-col">
+    <header class="max-w-7xl w-full mx-auto px-4 pt-6 pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="flex items-center gap-3">
+            <img src="./images/logo.jpg" alt="Logo FloraDesk" class="w-10 h-10 object-contain">
+            <div>
+                <h1 class="text-2xl font-bold text-emerald-950">FloraDesk</h1>
+                <p class="text-sm text-emerald-800">Gestion de Pépinière & Météo Agricole</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-100 w-full md:w-auto">
+            <div class="flex items-center justify-between gap-3 mb-2">
+                <h2 class="font-semibold text-sm text-emerald-950">Météo Agricole</h2>
+                <select id="city-select" aria-label="Choisir une ville" class="border border-slate-300 rounded-lg px-2 py-1 text-sm">
+                    <option value="Nador" selected>Nador, Maroc</option>
+                    <option value="Agadir">Agadir, Maroc</option>
+                    <option value="Oujda">Oujda, Maroc</option>
+                    <option value="Casablanca">Casablanca, Maroc</option>
+                    <option value="Rabat">Rabat, Maroc</option>
+                </select>
+            </div>
+            <p id="weather-status" class="text-xs text-slate-500" aria-live="polite"></p>
+            <div id="weather-content" class="flex items-center gap-4">
+                <span id="weather-temp" class="text-2xl font-bold text-slate-900">--°C</span>
+                <div class="text-xs text-slate-600">
+                    <p>Vent : <span id="weather-wind">-- km/h</span></p>
+                    <p id="weather-advice" class="text-emerald-700 font-medium">Chargement des conseils...</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section aria-label="Indicateurs clés" class="max-w-7xl w-full mx-auto px-4 mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-100">
+            <p class="text-sm text-slate-500">Espèces en stock :</p>
+            <h3 id="especs-stock" class="text-2xl font-bold text-slate-900">0</h3>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-100">
+            <p class="text-sm text-slate-500">Total Plantes :</p>
+            <h3 id="total-plants" class="text-2xl font-bold text-slate-900">0</h3>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-100">
+            <p class="text-sm text-slate-500">Valeur Estimée :</p>
+            <h3 id="estimated-value" class="text-2xl font-bold text-slate-900">0 DH</h3>
+        </div>
+    </section>
+
+    <main class="max-w-7xl w-full mx-auto px-4 pb-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form id="plant-form" novalidate class="lg:col-span-4 bg-white rounded-xl p-5 shadow-sm border border-emerald-100 flex flex-col gap-3">
+            <h2 id="form-title" class="text-lg font-bold text-slate-900">Ajouter une Plante</h2>
+
+            <div>
+                <label for="plant-name" class="block text-sm font-medium mb-1">Nom</label>
+                <input id="plant-name" name="name" type="text" aria-describedby="error-name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <p id="error-name" class="text-red-600 text-xs mt-1" aria-live="polite"></p>
+            </div>
+
+            <div>
+                <label for="plant-category" class="block text-sm font-medium mb-1">Catégorie</label>
+                <select id="plant-category" name="category" aria-describedby="error-category" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="Aromatique">Aromatique</option>
+                    <option value="Plante d'intérieur">Plante d'intérieur</option>
+                    <option value="Arbre fruitier">Arbre fruitier</option>
+                    <option value="Succulente">Succulente</option>
+                    <option value="Plante ornementale">Plante ornementale</option>
+                </select>
+                <p id="error-category" class="text-red-600 text-xs mt-1" aria-live="polite"></p>
+            </div>
+
+            <div>
+                <label for="plant-exposition" class="block text-sm font-medium mb-1">Exposition</label>
+                <select id="plant-exposition" name="exposition" aria-describedby="error-exposition" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="Plein soleil">Plein soleil</option>
+                    <option value="Mi-ombre">Mi-ombre</option>
+                    <option value="Lumière indirecte">Lumière indirecte</option>
+                    <option value="Ombre">Ombre</option>
+                </select>
+                <p id="error-exposition" class="text-red-600 text-xs mt-1" aria-live="polite"></p>
+            </div>
+
+            <div>
+                <label for="quantite" class="block text-sm font-medium mb-1">Quantité</label>
+                <input type="number" name="quantite" id="quantite" aria-describedby="error-quantite" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <p id="error-quantite" class="text-red-600 text-xs mt-1" aria-live="polite"></p>
+            </div>
+
+            <div>
+                <label for="Prix" class="block text-sm font-medium mb-1">Prix (DH)</label>
+                <input type="number" step="0.01" name="Prix" id="Prix" aria-describedby="error-prix" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <p id="error-prix" class="text-red-600 text-xs mt-1" aria-live="polite"></p>
+            </div>
+
+            <div>
+                <label for="url-image" class="block text-sm font-medium mb-1">URL Image</label>
+                <input type="url" name="image-url" id="url-image" aria-describedby="error-image" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <p id="error-image" class="text-red-600 text-xs mt-1" aria-live="polite"></p>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button type="submit" id="button-enregistrer" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-medium py-2 px-4 rounded-lg text-sm cursor-pointer">Enregistrer</button>
+                <button type="button" id="button-annuler" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium py-2 px-4 rounded-lg text-sm cursor-pointer">Annuler</button>
+            </div>
+        </form>
+
+        <div id="allplants" class="lg:col-span-8 bg-emerald-900/5 border border-emerald-900/15 rounded-xl p-4">
+            <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                <input type="search" name="search" id="search" placeholder="Rechercher une plante..." aria-label="Rechercher une plante" class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <select name="categoriesmenu" id="categories" aria-label="Filtrer par catégorie" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="">Toutes les catégories</option>
+                    <option value="Aromatique">Aromatique</option>
+                    <option value="Plante d'intérieur">Plante d'intérieur</option>
+                    <option value="Arbre fruitier">Arbre fruitier</option>
+                    <option value="Succulente">Succulente</option>
+                    <option value="Plante ornementale">Plante ornementale</option>
+                </select>
+                <select name="sort" id="sort-select" aria-label="Trier les plantes" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="default">Trier par</option>
+                    <option value="name-asc">Nom (A → Z)</option>
+                    <option value="name-desc">Nom (Z → A)</option>
+                    <option value="price-asc">Prix (Croissant)</option>
+                    <option value="price-desc">Prix (Décroissant)</option>
+                    <option value="stock-asc">Stock (Croissant)</option>
+                    <option value="stock-desc">Stock (Décroissant)</option>
+                </select>
+            </div>
+            <div id="plants-grid" aria-live="polite" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 lg:max-h-[560px] lg:overflow-y-auto pr-1"></div>
+        </div>
+    </main>
+
+<footer class="max-w-7xl w-full mx-auto px-4 pb-6">
+    <div class="bg-white rounded-xl py-3 px-5 shadow-sm border border-emerald-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+        <p class="font-medium text-emerald-950">© 2026 FloraDesk — Pépinière & Gestion Botanique</p>
+        <div class="flex items-center gap-4">
+            <span>Contact : contact@floradesk.ma</span>
+            <span>Nador, Maroc</span>
+        </div>
+    </div>
+</footer>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>
