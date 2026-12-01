@@ -5,7 +5,7 @@ export async function getplants() {
             throw new Error("failed to get the  data");
         }
          const data= await reponse.json();
-         return data
+         return data.plants
 
     } catch (error) {
         throw error;
