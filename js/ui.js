@@ -57,3 +57,8 @@
         plants.appendChild(card);
     });
  }
+ export function renderKPIs(species, units, total) {
+  document.getElementById("especs-stock").textContent = species;
+  document.getElementById("total-plants").textContent = units;
+  document.getElementById("estimated-value").textContent = `${total} DH`;
+}
