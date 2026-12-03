@@ -48,14 +48,36 @@ plantsGrid.addEventListener("click", function (e) {
   if (!btn) return;
 
   const id = btn.dataset.id;
-  if (btn.dataset.action === "delete") {
-    deletePlant(id);
-    if (editingId === id) {
-      editingId = null;
-      form.reset();
-    }
-    refreshUI();
+const deleteModal = document.getElementById("delete-modal");
+const deleteModalText = document.getElementById("delete-modal-text");
+const cancelDeleteBtn = document.getElementById("cancel-delete");
+const confirmDeleteBtn = document.getElementById("confirm-delete");
+let pendingDeleteId = null;
+
+if (btn.dataset.action === "delete") {
+  const plant = getallplants().find((p) => p.id === id);
+  if (!plant) return;
+  pendingDeleteId = id;
+  deleteModalText.textContent = `Voulez-vous vraiment supprimer "${plant.name}" ?`;
+  deleteModal.showModal();
+}
+
+cancelDeleteBtn.addEventListener("click", () => {
+  pendingDeleteId = null;
+  deleteModal.close();
+});
+
+confirmDeleteBtn.addEventListener("click", () => {
+  if (!pendingDeleteId) return;
+  deletePlant(pendingDeleteId);
+  if (editingId === pendingDeleteId) {
+    editingId = null;
+    form.reset();
   }
+  pendingDeleteId = null;
+  deleteModal.close();
+  refreshUI();
+});
   if (btn.dataset.action === "edit") {
     const plant = getallplants().find((p) => p.id === id);
     if (!plant) return;
