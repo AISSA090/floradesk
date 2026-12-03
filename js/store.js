@@ -1,24 +1,63 @@
-let plants=[];
-export function setplants(data){
-    plants=[...data];
+let plants = [];
+
+
+export function loadSavedPlants() {
+  const saved = localStorage.getItem("floradesk_plants");
+  if (saved) {
+    plants = JSON.parse(saved);
     return plants;
+  }
+  return null;
 }
-export function getallplants(){return plants;}
-export function totalplants(){
-    const plants=getallplants();
-    return plants.length
+
+export function setplants(data) {
+  plants = [...data];
+  localStorage.setItem("floradesk_plants", JSON.stringify(plants));
+  return plants;
 }
-export function allplants(){
-    const plants=getallplants();
-    let counter=0;
-    plants.forEach(plant => {
-        counter+=Number(plant.quantity)
-    });
-    return counter
+
+export function getallplants() {
+  return plants;
 }
-export function totalprice(){
-  const plants=getallplants();
-   return plants.reduce((total,plant)=>{
-        return total +(Number(plant.price)*Number(plant.quantity))
-    },0)
+
+export function totalplants() {
+  return getallplants().length;
+}
+
+export function allplants() {
+  let counter = 0;
+  getallplants().forEach((plant) => {
+    counter += Number(plant.quantity);
+  });
+  return counter;
+}
+
+export function totalprice() {
+  return getallplants().reduce((total, plant) => {
+    return total + Number(plant.price) * Number(plant.quantity);
+  }, 0);
+}
+
+export function addPlant(plantData) {
+  const lastId = plants.length > 0 ? Number(plants[plants.length - 1].id.slice(4)) : 0;
+  const newPlant = {
+    id: `plt-${lastId + 1}`,
+    ...plantData,
+  };
+  plants.push(newPlant);
+  localStorage.setItem("floradesk_plants", JSON.stringify(plants));
+  return newPlant;
+}
+
+export function deletePlant(id) {
+  plants = plants.filter((p) => p.id !== id);
+  localStorage.setItem("floradesk_plants", JSON.stringify(plants));
+}
+
+export function updatePlant(id, updatedData) {
+  const index = plants.findIndex((p) => p.id === id);
+  if (index !== -1) {
+    plants[index] = { ...plants[index], ...updatedData };
+    localStorage.setItem("floradesk_plants", JSON.stringify(plants));
+  }
 }

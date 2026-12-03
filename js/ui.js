@@ -2,18 +2,18 @@
  export function displayplants(data){
     const  plants=document.getElementById("plants-grid")
     plants.replaceChildren();
-   if (!plants || plants.length === 0) {
+   if (!data || data.length === 0) {
         const emptyMsg = document.createElement("p");
         emptyMsg.className = "col-span-full text-center text-slate-500 py-8";
         emptyMsg.textContent = "Aucune plante trouvée.";
-        grid.appendChild(emptyMsg);
+        plants.appendChild(emptyMsg);
         return;
     }
     data.forEach(plant => {
         const card=document.createElement("article")
         card.className = "bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm flex flex-col";
         const img=document.createElement("img")
-        img.src = plant.image;
+        img.src = plant.image || "./images/logo.jpg";
         img.alt = plant.name;
         img.className = "w-full h-40 object-cover";
 
@@ -57,3 +57,33 @@
         plants.appendChild(card);
     });
  }
+ export function renderKPIs(species, units, total) {
+  document.getElementById("especs-stock").textContent = species;
+  document.getElementById("total-plants").textContent = units;
+  document.getElementById("estimated-value").textContent = `${total} DH`;
+}
+export function renderWeather(weather) {
+  const tempEl = document.getElementById("weather-temp");
+  const windEl = document.getElementById("weather-wind");
+  const adviceEl = document.getElementById("weather-advice");
+
+  if (!weather) {
+    tempEl.textContent = "--°C";
+    windEl.textContent = "-- km/h";
+    adviceEl.textContent = "Météo indisponible pour le moment.";
+    return;
+  }
+
+  tempEl.textContent = `${weather.temperature}°C`;
+  windEl.textContent = `${weather.windspeed} km/h`;
+
+  if (weather.weathercode >= 51) {
+    adviceEl.textContent = "Pluie détectée : suspendre l'arrosage extérieur aujourd'hui.";
+  } else if (weather.temperature > 28) {
+    adviceEl.textContent = "Forte chaleur : arroser tôt le matin ou le soir.";
+  } else if (weather.temperature < 12) {
+    adviceEl.textContent = "Temps froid : réduire l'arrosage et protéger les plantes fragiles.";
+  } else {
+    adviceEl.textContent = "Conditions idéales : maintenir l'arrosage habituel.";
+  }
+}
