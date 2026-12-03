@@ -43,7 +43,32 @@ const qtyRegex =/^[0-9]{1,}$/
 const priceRegex =/^[0-9]{1,}(\.[0-9]{1,2})?$/
 const urlRegex = /^https?:\/\/.{3,}$/
 
+plantsGrid.addEventListener("click", function (e) {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
 
+  const id = btn.dataset.id;
+  if (btn.dataset.action === "delete") {
+    deletePlant(id);
+    if (editingId === id) {
+      editingId = null;
+      form.reset();
+    }
+    refreshUI();
+  }
+  if (btn.dataset.action === "edit") {
+    const plant = getallplants().find((p) => p.id === id);
+    if (!plant) return;
+
+    editingId = id;
+    nameinput.value = plant.name;
+    category.value = plant.category;
+    exposition.value = plant.exposition;
+    quantite.value = plant.quantity;
+    prix.value = plant.price;
+    image.value = plant.image || "";
+  }
+});
 form.addEventListener("submit", function (e) {
   e.preventDefault();
   let isValid = true;
@@ -94,8 +119,13 @@ const imgVal = image.value.trim();
     price: Number(prix.value),
     image: image.value.trim()
   };
- addPlant(newPlant);
- displayplants(getallplants());
- renderKPIs(totalplants(), allplants(), totalprice())
- form.reset();
+if (editingId) {
+    updatePlant(editingId, newPlant);
+    editingId = null;
+  } else {
+    addPlant(newPlant);
+  }
+
+  refreshUI();
+  form.reset();
 });
