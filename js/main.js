@@ -129,3 +129,14 @@ if (editingId) {
   refreshUI();
   form.reset();
 });
+const cancelBtn = document.getElementById("button-annuler");
+
+cancelBtn.addEventListener("click", function () {
+  editingId = null;
+  form.reset();
+  nameerror.textContent = "";
+  expositionerror.textContent = "";
+  errorquantite.textContent = "";
+  errorprix.textContent = "";
+  errorimage.textContent = "";
+});
