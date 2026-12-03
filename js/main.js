@@ -1,6 +1,6 @@
 import { getplants , gatmeteo} from "./api.js";
 import { setplants, getallplants, totalplants, allplants, totalprice } from "./store.js";
-import { displayplants , renderKPIs , renderWeather} from "./ui.js";
+import { displayplants , renderKPIs , renderWeather , addPlant} from "./ui.js";
 async function affiche() {
   const data = await getplants();
   setplants(data);
@@ -25,11 +25,68 @@ const expositionerror=document.getElementById("error-exposition")
 const  quantite=document.getElementById("quantite")
 const  errorquantite=document.getElementById("error-quantite")
 const prix=document.getElementById("Prix")
-const errorprix=document.getElementById("error-Prix")
+const errorprix=document.getElementById("error-prix")
 const image=document.getElementById("url-image")
 const errorimage=document.getElementById("error-image")
 const form=document.getElementById("plant-form")
-form.addEventListener("submit",function(e){
- e.preventDefault();
 
-})
+const nameregex=/^[a-zA-ZÀ-ÿ '-]{2,40}$/
+const qtyRegex =/^[0-9]{1,}$/
+const priceRegex =/^[0-9]{1,}(\.[0-9]{1,2})?$/
+const urlRegex = /^https?:\/\/.{3,}$/
+
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+  let isValid = true;
+
+  if (!nameregex.test(nameinput.value.trim())) {
+    nameerror.textContent = "Nom invalide (2 à 40 lettres).";
+    isValid = false;
+  } else {
+    nameerror.textContent = "";
+  }
+
+  if (exposition.value.trim() === "") {
+    expositionerror.textContent = "Choisissez une exposition.";
+    isValid = false;
+  } else {
+    expositionerror.textContent = "";
+  }
+
+  if (!qtyRegex.test(quantite.value.trim())) {
+    errorquantite.textContent = "La quantité doit être un entier >= 0.";
+    isValid = false;
+  } else {
+    errorquantite.textContent = "";
+  }
+
+  if (!priceRegex.test(prix.value.trim()) || Number(prix.value) <= 0) {
+    errorprix.textContent = "Le prix doit être supérieur à 0.";
+    isValid = false;
+  } else {
+    errorprix.textContent = "";
+  }
+const imgVal = image.value.trim();
+  if (imgVal !== "" && !urlRegex.test(imgVal)) {
+    errorimage.textContent = "URL invalide (doit commencer par http:// ou https://).";
+    isValid = false;
+  } else {
+    errorimage.textContent = "";
+  }
+
+  if (!isValid) return;
+
+  
+  const newPlant = {
+    name: nameinput.value.trim(),
+    category: category.value,
+    exposition: exposition.value,
+    quantity: Number(quantite.value),
+    price: Number(prix.value),
+    image: image.value.trim()
+  };
+ addPlant(newPlant);
+ renderPlants(getallplants());
+ renderKPIs(totalplants(), allplants(), totalprice())
+ form.reset();
+});
