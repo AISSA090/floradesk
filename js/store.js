@@ -54,7 +54,7 @@ export function deletePlant(id) {
 }
 
 export function updatePlant(id, updatedData) {
-  const index = plants.findIndex((p) => p.i   d === id);
+  const index = plants.findIndex((p) => p.id === id);
   if (index !== -1) {
     plants[index] = { ...plants[index], ...updatedData };
     localStorage.setItem("floradesk_plants", JSON.stringify(plants));
