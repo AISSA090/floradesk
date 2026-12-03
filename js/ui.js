@@ -2,7 +2,7 @@
  export function displayplants(data){
     const  plants=document.getElementById("plants-grid")
     plants.replaceChildren();
-   if (!plants || plants.length === 0) {
+   if (!data || data.length === 0) {
         const emptyMsg = document.createElement("p");
         emptyMsg.className = "col-span-full text-center text-slate-500 py-8";
         emptyMsg.textContent = "Aucune plante trouvée.";
@@ -13,7 +13,7 @@
         const card=document.createElement("article")
         card.className = "bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm flex flex-col";
         const img=document.createElement("img")
-        img.src = plant.image;
+        img.src = plant.image || "./images/logo.jpg";
         img.alt = plant.name;
         img.className = "w-full h-40 object-cover";
 
@@ -86,15 +86,4 @@ export function renderWeather(weather) {
   } else {
     adviceEl.textContent = "Conditions idéales : maintenir l'arrosage habituel.";
   }
-}
-export function addPlant(plantData) {
-  const lastId = plants.length > 0 ? Number(plants[plants.length - 1].id.slice(4)) : 0;
-  const newPlant = {
-    id: `plt-${lastId + 1}`,
-    ...plantData,
-  };
-
-  plants.push(newPlant);
-  localStorage.setItem("floradesk_plants", JSON.stringify(plants));
-  return newPlant;
 }

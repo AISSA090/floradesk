@@ -1,10 +1,16 @@
 import { getplants , gatmeteo} from "./api.js";
-import { setplants, getallplants, totalplants, allplants, totalprice } from "./store.js";
-import { displayplants , renderKPIs , renderWeather , addPlant} from "./ui.js";
+import {setplants,getallplants,totalplants,allplants,totalprice,addPlant,deletePlant,updatePlant,loadSavedPlants,} from "./store.js";
+import { displayplants , renderKPIs , renderWeather } from "./ui.js";
+function refreshUI() {
+  displayplants(getallplants());
+  renderKPIs(totalplants(), allplants(), totalprice());
+}
 async function affiche() {
-  const data = await getplants();
-  setplants(data);
-
+  let data = loadSavedPlants();
+  if (!data) {
+    const fetched = await getplants();
+    data = setplants(fetched);
+  }
   displayplants(getallplants());
   renderKPIs(totalplants(), allplants(), totalprice());
 }
@@ -17,6 +23,7 @@ async function updateWeather() {
 
 cityselection.addEventListener("change", updateWeather);
 affiche();
+updateWeather();
 const nameinput=document.getElementById("plant-name")
 const nameerror=document.getElementById("error-name")
 const category=document.getElementById("plant-category")
@@ -29,11 +36,13 @@ const errorprix=document.getElementById("error-prix")
 const image=document.getElementById("url-image")
 const errorimage=document.getElementById("error-image")
 const form=document.getElementById("plant-form")
-
+const plantsGrid = document.getElementById("plants-grid");
+let editingId = null;
 const nameregex=/^[a-zA-ZÀ-ÿ '-]{2,40}$/
 const qtyRegex =/^[0-9]{1,}$/
 const priceRegex =/^[0-9]{1,}(\.[0-9]{1,2})?$/
 const urlRegex = /^https?:\/\/.{3,}$/
+
 
 form.addEventListener("submit", function (e) {
   e.preventDefault();
@@ -86,7 +95,7 @@ const imgVal = image.value.trim();
     image: image.value.trim()
   };
  addPlant(newPlant);
- renderPlants(getallplants());
+ displayplants(getallplants());
  renderKPIs(totalplants(), allplants(), totalprice())
  form.reset();
 });

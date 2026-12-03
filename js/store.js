@@ -1,5 +1,6 @@
 let plants = [];
 
+
 export function loadSavedPlants() {
   const saved = localStorage.getItem("floradesk_plants");
   if (saved) {
