@@ -92,6 +92,10 @@ let statusTimer = null;
 export function showStatus(elementId, state, message) {
   const status = document.getElementById(elementId);
   if (!status) {
+      status.classList.add("text-slate-500");
+    } else if (state === "success") {
+      status.classList.add("text-emerald-700");
+    } else if (state === "error") {
     return;
   }
   status.textContent = message;
@@ -99,17 +103,13 @@ export function showStatus(elementId, state, message) {
   status.classList.remove("hidden");
 
   if (state === "loading") {
-    status.classList.add("text-slate-500");
-  } else if (state === "success") {
-    status.classList.add("text-emerald-700");
-  } else if (state === "error") {
-    status.classList.add("text-red-600");
-  }
-
-  clearTimeout(statusTimer);
-
-  if (state !== "loading") {
-    statusTimer = setTimeout(function () {
+      status.classList.add("text-red-600");
+    }
+    
+    clearTimeout(statusTimer);
+    
+    if (state !== "loading") {
+        statusTimer = setTimeout(function () {
       status.classList.add("hidden");
     }, 3000);
   }
