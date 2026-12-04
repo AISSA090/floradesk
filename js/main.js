@@ -1,5 +1,5 @@
 import { getplants , gatmeteo} from "./api.js";
-import {setplants,getallplants,totalplants,allplants,totalprice,addPlant,deletePlant,updatePlant,loadSavedPlants,} from "./store.js";
+import {setplants,getallplants,totalplants,allplants,totalprice,addPlant,deletePlant,updatePlant,loadSavedPlants,searchtrifilter} from "./store.js";
 import { displayplants , renderKPIs , renderWeather , showStatus } from "./ui.js";
 function refreshUI() {
   displayplants(getallplants());
@@ -57,25 +57,11 @@ const nameregex=/^[a-zA-ZÀ-ÿ '-]{2,40}$/
 const qtyRegex =/^[0-9]{1,}$/
 const priceRegex =/^[0-9]{1,}(\.[0-9]{1,2})?$/
 const urlRegex = /^https?:\/\/.{3,}$/
-
-plantsGrid.addEventListener("click", function (e) {
-  const btn = e.target.closest("button[data-action]");
-  if (!btn) return;
-
-  const id = btn.dataset.id;
 const deleteModal = document.getElementById("delete-modal");
 const deleteModalText = document.getElementById("delete-modal-text");
 const cancelDeleteBtn = document.getElementById("cancel-delete");
 const confirmDeleteBtn = document.getElementById("confirm-delete");
 let pendingDeleteId = null;
-
-if (btn.dataset.action === "delete") {
-  const plant = getallplants().find((p) => p.id === id);
-  if (!plant) return;
-  pendingDeleteId = id;
-  deleteModalText.textContent = `Voulez-vous vraiment supprimer "${plant.name}" ?`;
-  deleteModal.showModal();
-}
 
 cancelDeleteBtn.addEventListener("click", () => {
   pendingDeleteId = null;
@@ -93,6 +79,21 @@ confirmDeleteBtn.addEventListener("click", () => {
   deleteModal.close();
   refreshUI();
 });
+
+plantsGrid.addEventListener("click", function (e) {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  
+  const id = btn.dataset.id;
+  
+  if (btn.dataset.action === "delete") {
+      const plant = getallplants().find((p) => p.id === id);
+      if (!plant) return;
+      pendingDeleteId = id;
+      deleteModalText.textContent = `Voulez-vous vraiment supprimer "${plant.name}" ?`;
+      deleteModal.showModal();
+}
+
   if (btn.dataset.action === "edit") {
     const plant = getallplants().find((p) => p.id === id);
     if (!plant) return;
@@ -177,3 +178,13 @@ cancelBtn.addEventListener("click", function () {
   errorprix.textContent = "";
   errorimage.textContent = "";
 });
+ const searchiput=document.getElementById("search")
+ const categoryselct =document.getElementById("categories")
+ const  tri=document.getElementById("sort-select")
+function searchoutput(){
+    const filtered = searchtrifilter(categoryselct.value,searchiput.value,tri.value);
+    displayplants(filtered)
+}
+categoryselct.addEventListener('change',searchoutput)
+searchiput.addEventListener('input',searchoutput)
+tri.addEventListener('change',searchoutput)
