@@ -1,5 +1,5 @@
 import { getplants , gatmeteo} from "./api.js";
-import {setplants,getallplants,totalplants,allplants,totalprice,addPlant,deletePlant,updatePlant,loadSavedPlants,} from "./store.js";
+import {setplants,getallplants,totalplants,allplants,totalprice,addPlant,deletePlant,updatePlant,loadSavedPlants,searchtrifilter} from "./store.js";
 import { displayplants , renderKPIs , renderWeather , showStatus } from "./ui.js";
 function refreshUI() {
   displayplants(getallplants());
@@ -178,3 +178,13 @@ cancelBtn.addEventListener("click", function () {
   errorprix.textContent = "";
   errorimage.textContent = "";
 });
+ const searchiput=document.getElementById("search")
+ const categoryselct =document.getElementById("categories")
+ const  tri=document.getElementById("sort-select")
+function searchoutput(){
+    const filtered = searchtrifilter(categoryselct.value,searchiput.value,tri.value);
+    displayplants(filtered)
+}
+categoryselct.addEventListener('change',searchoutput)
+searchiput.addEventListener('input',searchoutput)
+tri.addEventListener('change',searchoutput)

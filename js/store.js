@@ -61,3 +61,29 @@ export function updatePlant(id, updatedData) {
     localStorage.setItem("floradesk_plants", JSON.stringify(plants));
   }
 }
+export function searchtrifilter(category, search, tri) {
+  let result = [...plants];
+
+  if (category !== "") {
+    result = result.filter((plant) => plant.category === category);
+  }
+  const searched  = search.trim().toLowerCase();
+  if (searched !== "") {
+    result = result.filter((plant) => plant.name.toLowerCase().includes(searched));
+  }
+  if (tri === "name-asc") {
+    result.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (tri === "name-desc") {
+    result.sort((a, b) => b.name.localeCompare(a.name));
+  } else if (tri === "price-asc") {
+    result.sort((a, b) => a.price - b.price);
+  } else if (tri === "price-desc") {
+    result.sort((a, b) => b.price - a.price);
+  } else if (tri === "stock-asc") {
+    result.sort((a, b) => a.quantity - b.quantity);
+  } else if (tri === "stock-desc") {
+    result.sort((a, b) => b.quantity - a.quantity);
+  }
+
+  return result;
+}
