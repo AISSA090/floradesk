@@ -1,26 +1,41 @@
 import { getplants , gatmeteo} from "./api.js";
 import {setplants,getallplants,totalplants,allplants,totalprice,addPlant,deletePlant,updatePlant,loadSavedPlants,} from "./store.js";
-import { displayplants , renderKPIs , renderWeather } from "./ui.js";
+import { displayplants , renderKPIs , renderWeather , showStatus } from "./ui.js";
 function refreshUI() {
   displayplants(getallplants());
   renderKPIs(totalplants(), allplants(), totalprice());
 }
 async function affiche() {
-  let data = loadSavedPlants();
-  if (!data) {
-    const fetched = await getplants();
-    data = setplants(fetched);
-  }
+    
+    try {
+        let data = loadSavedPlants();
+        if (!data) {
+          showStatus("app-status", "loading", "Chargement du catalogue...");
+          const fetched = await getplants();
+          data = setplants(fetched);
+          showStatus("app-status", "success", "Catalogue chargé !");
+        }
+    } catch (error) {
+        showStatus("app-status", "error", "Erreur : impossible de charger plants.json.");
+    }
   displayplants(getallplants());
   renderKPIs(totalplants(), allplants(), totalprice());
 }
 const cityselection=document.getElementById("city-select")
 async function updateWeather() {
   const [lat, lon] = cityselection.value.split(",");
-  const weather = await gatmeteo(lat, lon);
-  renderWeather(weather);
-}
+  showStatus("weather-status", "loading", "Chargement de la météo...");
 
+try {
+      const weather = await gatmeteo(lat, lon);
+      renderWeather(weather);
+      
+      showStatus("weather-status", "success", "Météo mise à jour !");
+  } catch (error) {
+    renderWeather(null)
+    showStatus("weather-status", "error", "Erreur : météo indisponible.");
+}
+}
 cityselection.addEventListener("change", updateWeather);
 affiche();
 updateWeather();

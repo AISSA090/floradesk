@@ -87,3 +87,30 @@ export function renderWeather(weather) {
     adviceEl.textContent = "Conditions idéales : maintenir l'arrosage habituel.";
   }
 }
+let statusTimer = null;
+
+export function showStatus(elementId, state, message) {
+  const status = document.getElementById(elementId);
+  if (!status) {
+    return;
+  }
+  status.textContent = message;
+  status.classList.remove("hidden", "text-slate-500", "text-emerald-700", "text-red-600");
+  status.classList.remove("hidden");
+
+  if (state === "loading") {
+    status.classList.add("text-slate-500");
+  } else if (state === "success") {
+    status.classList.add("text-emerald-700");
+  } else if (state === "error") {
+    status.classList.add("text-red-600");
+  }
+
+  clearTimeout(statusTimer);
+
+  if (state !== "loading") {
+    statusTimer = setTimeout(function () {
+      status.classList.add("hidden");
+    }, 3000);
+  }
+}
